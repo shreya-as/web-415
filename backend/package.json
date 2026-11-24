@@ -1,0 +1,25 @@
+{
+  "name": "favorite-movies-api",
+  "version": "1.0.0",
+  "description": "A beginner-friendly Favorite Movies REST API built with Node.js and Express, storing data in a JSON file.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js --ignore data/"
+  },
+  "keywords": [
+    "express",
+    "rest-api",
+    "crud",
+    "movies"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^5.3.0",
+    "morgan": "^1.12.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
