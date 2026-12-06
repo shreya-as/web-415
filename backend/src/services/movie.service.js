@@ -28,7 +28,7 @@ function createError(statusCode, message) {
  * Converts the :id route parameter to a number and checks it is valid.
  * Throws a 400 error for things like "abc", "1.5", "-3" or "0".
  */
-function parseId(rawId) {   
+function parseId(rawId) {   3.1 
   const id = Number(rawId);
   if (!Number.isInteger(id) || id <= 0) {
     throw createError(400, "Invalid movie ID. ID must be a positive integer");
@@ -110,9 +110,7 @@ async function loadMovies() {
 async function saveMovies(movies) {
   await writeJSON(DATA_FILE, movies);
 }
-
 // ---------- Business logic ----------
-
 /**
  * Returns all movies. If `director` is given, only movies whose director
  * name contains that text (case-insensitive) are returned.
@@ -134,13 +132,73 @@ async function getAllMovies(director) {
   return movies.filter((movie) => movie.director.toLowerCase().includes(search));
 }
 
+/**
+ * Aggregation: summarises the movie list instead of returning every record.
+ * Works like a small "GROUP BY" done in plain JavaScript.
+ * Accepts the same optional `director` filter as getAllMovies, so
+ * GET /api/movies/stats?director=nolan gives stats for Nolan films only.
+ */
+async function getMovieStats(director) {
+  const movies = await getAllMovies(director);
+
+  if (movies.length === 0) {
+    return {
+      totalMovies: 0,
+      uniqueDirectors: 0,
+      oldestMovie: null,
+      newestMovie: null,
+      averageYear: null,
+      byDirector: [],
+      byDecade: [],
+    };
+  }
+
+  // Count movies per director: { "Christopher Nolan": 2, ... }
+  const directorCounts = {};
+  // Count movies per decade: { "2010s": 3, ... }
+  const decadeCounts = {};
+  let yearSum = 0;
+  let oldest = movies[0];
+  let newest = movies[0];
+
+  for (const movie of movies) {
+    directorCounts[movie.director] = (directorCounts[movie.director] || 0) + 1;
+
+    const decade = `${Math.floor(movie.year / 10) * 10}s`;
+    decadeCounts[decade] = (decadeCounts[decade] || 0) + 1;
+
+    yearSum += movie.year;
+    if (movie.year < oldest.year) oldest = movie;
+    if (movie.year > newest.year) newest = movie;
+  }
+
+  // Turn the count objects into sorted arrays (easier for clients to use)
+  const byDirector = Object.entries(directorCounts)
+    .map(([name, count]) => ({ director: name, count }))
+    .sort((a, b) => b.count - a.count || a.director.localeCompare(b.director));
+
+  const byDecade = Object.entries(decadeCounts)
+    .map(([decade, count]) => ({ decade, count }))
+    .sort((a, b) => a.decade.localeCompare(b.decade));
+
+  return {
+    totalMovies: movies.length,
+    uniqueDirectors: byDirector.length,
+    oldestMovie: oldest,
+    newestMovie: newest,
+    averageYear: Math.round(yearSum / movies.length),
+    byDirector,
+    byDecade,
+  };
+}
+
 async function getMovieById(rawId) {
   const id = parseId(rawId);
   const movies = await loadMovies();
 
   const movie = movies.find((m) => m.id === id);
   if (!movie) {
-    throw createError(404, "Movie not found");
+    throw createError(404, "Movie not found"); //404 not found
   }
   return movie;
 }
@@ -191,6 +249,7 @@ async function deleteMovie(rawId) {
 
 module.exports = {
   getAllMovies,
+  getMovieStats,
   getMovieById,
   createMovie,
   updateMovie,

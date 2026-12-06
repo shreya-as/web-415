@@ -3,8 +3,8 @@ const morgan = require("morgan");
 const movieRoutes = require("./routes/movie.routes");
 
 
-// const notFound = require("./middleware/notFound");
-// const errorHandler = require("./middleware/errorHandler");
+const notFound = require("./middleware/notFound");
+const errorHandler = require("./middleware/errorHandler");
 
 // app.js builds and configures the Express app (but does not start it).
 const app = express();
@@ -20,7 +20,7 @@ app.use("/api/movies", movieRoutes);
 
 
 // // ---------- Error handling (must come after routes) ----------
-// app.use(notFound); // 404 for unknown routes
-// app.use(errorHandler); // central error handler
+app.use(notFound); // 404 for unknown routes
+app.use(errorHandler); // central error handler
 
 module.exports = app;

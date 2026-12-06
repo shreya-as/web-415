@@ -12,12 +12,19 @@ const movieService = require("../services/movie.service");
 
 // GET /api/movies  (optional: ?director=Nolan)
 async function getAllMovies(req, res) {
+  console.log(req.query,"req.que")
   const movies = await movieService.getAllMovies(req.query.director);
   res.status(200).json({
     success: true,
     count: movies.length,
     data: movies,
   });
+}
+
+// GET /api/movies/stats  (optional: ?director=Nolan)
+async function getMovieStats(req, res) {
+  const stats = await movieService.getMovieStats(req.query.director);
+  res.status(200).json({ success: true, data: stats });
 }
 
 // GET /api/movies/:id
@@ -28,6 +35,7 @@ async function getMovieById(req, res) {
 
 // POST /api/movies
 async function createMovie(req, res) {
+  console.log(req.body,"req.body")
   const movie = await movieService.createMovie(req.body);
   // 201 Created = a new resource was created
   res.status(201).json({
@@ -59,6 +67,7 @@ async function deleteMovie(req, res) {
 
 module.exports = {
   getAllMovies,
+  getMovieStats,
   getMovieById,
   createMovie,
   updateMovie,

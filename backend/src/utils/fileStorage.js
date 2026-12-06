@@ -51,11 +51,15 @@ async function readJSON(filePath, defaultValue = []) {
  */
 async function writeJSON(filePath, data) {
   const tempPath = `${filePath}.tmp`;
-
+console.log(path.dirname(filePath),"path.dirname(filePath)")
   try {
     // Make sure the folder (e.g. data/) exists
     await fs.mkdir(path.dirname(filePath), { recursive: true });
-    await fs.writeFile(tempPath, JSON.stringify(data, null, 2), "utf-8");
+
+//   value: The data to convert.
+// - replacer: null means don't filter or transform properties.
+// - space: 2 means use two spaces for indentation.
+    await fs.writeFile(tempPath, JSON.stringify(data, null, 2), "utf-8"); 
     await fs.rename(tempPath, filePath);
   } catch (err) {
     throw storageError("Failed to write data file", err);

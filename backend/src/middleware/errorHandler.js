@@ -5,8 +5,8 @@
  * error responses share the same JSON shape:
  *   { "success": false, "message": "...", "errors": [...] }
  */
-// eslint-disable-next-line no-unused-vars
 function errorHandler(err, req, res, next) {
+  console.log(err,"errerrerr")
   // express.json() throws this when the body is not valid JSON
   if (err.type === "entity.parse.failed") {
     return res.status(400).json({

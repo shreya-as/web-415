@@ -21,8 +21,15 @@ const router = express.Router();
 
 // get /api/movies/1 => shreya 
 
+
+// /api/movies/ => [{1},{2},{3},{4}]
+// /api/movies/:id => /api/movies/1 
+
+// /stats must come BEFORE /:id, otherwise Express treats "stats" as an id
+router.get("/stats", movieController.getMovieStats); // aggregation
+router.get("/:id", movieController.getMovieById);// get specific data
+router.get("/search", movieController.getMovieById);// get specific data 
 router.get("/", movieController.getAllMovies); //get 
-router.get("/:id", movieController.getMovieById);// get specific data 
 router.post("/", movieController.createMovie); //create 
 router.put("/:id", movieController.updateMovie); // update 
 router.delete("/:id", movieController.deleteMovie); //delete 
