@@ -2,8 +2,6 @@ const todoService = require("../services/todo.service");
 
 // The controller handles HTTP only (reading the request, sending the response).
 // Database work happens in the service.
-// Express 5 passes errors thrown in async handlers to the error middleware
-// in app.js, so these handlers do not need try/catch.
 
 function notFound(res) {
   return res.status(404).json({ success: false, message: "Todo not found" });
