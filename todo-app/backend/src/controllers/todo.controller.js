@@ -9,7 +9,7 @@ function notFound(res) {
 
 // GET /api/todos
 async function getAllTodos(req, res) {
-  const todos = await todoService.getAllTodos();
+  const todos = await todoService.getAllTodos(req.query.title);
   res.status(200).json({ success: true, count: todos.length, data: todos });
 }
 
